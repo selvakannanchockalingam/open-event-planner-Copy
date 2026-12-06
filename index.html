@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenEvent Planner</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #10131c;
+      color: #fff;
+    }
+    header {
+      padding: 25px;
+      background: #191e2c;
+      border-bottom: 1px solid #30394d;
+    }
+    header h1 { margin: 0; color: #8b9cff; }
+    main { max-width: 1000px; margin: auto; padding: 25px; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+      gap: 15px;
+    }
+    .card {
+      background: #1c2333;
+      padding: 22px;
+      border-radius: 12px;
+    }
+    .card h2 { color: #9baaff; }
+    input, button {
+      padding: 12px;
+      border-radius: 7px;
+      border: 0;
+      margin: 5px 0;
+    }
+    input { background: #252e40; color: white; }
+    button {
+      background: #7588ff;
+      color: white;
+      cursor: pointer;
+    }
+    li { margin: 12px 0; }
+    .section { margin-top: 30px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>OpenEvent Planner</h1>
+    <p>Plan. Organize. Capture. Deliver.</p>
+  </header>
+
+  <main>
+    <h2>Event Dashboard</h2>
+
+    <div class="cards">
+      <div class="card">
+        <p>Total Events</p>
+        <h2 id="eventCount">0</h2>
+      </div>
+      <div class="card">
+        <p>Shot List Items</p>
+        <h2 id="shotCount">0</h2>
+      </div>
+    </div>
+
+    <div class="section card">
+      <h2>Create an Event</h2>
+      <input id="eventInput" placeholder="Enter event name">
+      <button onclick="addEvent()">Add Event</button>
+      <ul id="eventList"></ul>
+    </div>
+
+    <div class="section card">
+      <h2>Shot List Manager</h2>
+      <input id="shotInput" placeholder="Enter shot requirement">
+      <button onclick="addShot()">Add Shot</button>
+      <ul id="shotList"></ul>
+    </div>
+  </main>
+
+  <script>
+    let events = [];
+    let shots = [];
+
+    function addEvent() {
+      const input = document.getElementById("eventInput");
+      if (!input.value.trim()) return;
+      events.push(input.value.trim());
+      input.value = "";
+      render();
+    }
+
+    function addShot() {
+      const input = document.getElementById("shotInput");
+      if (!input.value.trim()) return;
+      shots.push(input.value.trim());
+      input.value = "";
+      render();
+    }
+
+    function render() {
+      document.getElementById("eventCount").textContent = events.length;
+      document.getElementById("shotCount").textContent = shots.length;
+
+      document.getElementById("eventList").innerHTML =
+        events.map(e => `<li>${escapeHTML(e)}</li>`).join("");
+
+      document.getElementById("shotList").innerHTML =
+        shots.map(s => `<li>${escapeHTML(s)}</li>`).join("");
+    }
+
+    function escapeHTML(value) {
+      return value.replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+  </script>
+</body>
+</html>
