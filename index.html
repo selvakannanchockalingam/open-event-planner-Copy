@@ -2,123 +2,297 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OpenEvent Planner</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #10131c;
-      color: #fff;
-    }
-    header {
-      padding: 25px;
-      background: #191e2c;
-      border-bottom: 1px solid #30394d;
-    }
-    header h1 { margin: 0; color: #8b9cff; }
-    main { max-width: 1000px; margin: auto; padding: 25px; }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
-      gap: 15px;
-    }
-    .card {
-      background: #1c2333;
-      padding: 22px;
-      border-radius: 12px;
-    }
-    .card h2 { color: #9baaff; }
-    input, button {
-      padding: 12px;
-      border-radius: 7px;
-      border: 0;
-      margin: 5px 0;
-    }
-    input { background: #252e40; color: white; }
-    button {
-      background: #7588ff;
-      color: white;
-      cursor: pointer;
-    }
-    li { margin: 12px 0; }
-    .section { margin-top: 30px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenEvent — Event Workspace</title>
+<style>
+:root {
+  --bg:#0b0d12; --panel:#131722; --panel2:#191f2c;
+  --line:#262d3b; --text:#edf0f7; --muted:#8992a5;
+  --accent:#9278ff; --green:#55d6a1; --orange:#ffb86b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#10131b;border-right:1px solid var(--line);
+padding:26px 17px;display:flex;flex-direction:column;flex-shrink:0}
+.brand{font-size:21px;font-weight:800;letter-spacing:-1px;padding:5px 10px 32px}
+.brand span{color:var(--accent)}
+.workspace{font-size:11px;color:var(--muted);padding:0 11px 12px;
+text-transform:uppercase;letter-spacing:1.5px}
+.nav{display:flex;gap:12px;align-items:center;padding:12px;
+border-radius:9px;color:var(--muted);margin-bottom:5px;
+border:0;background:transparent;text-align:left;width:100%}
+.nav.active,.nav:hover{background:#22243a;color:#c4b8ff}
+.nav .ico{width:19px;text-align:center}
+.sidebar-bottom{margin-top:auto;color:var(--muted);font-size:12px;padding:12px}
+.main{flex:1;min-width:0;padding:34px clamp(18px,4vw,54px);max-width:1500px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:38px}
+.eyebrow{color:var(--muted);font-size:12px;margin-bottom:8px}
+h1{font-size:30px;letter-spacing:-1.2px;margin:0}
+.sub{color:var(--muted);font-size:13px;margin-top:8px}
+.primary{background:var(--accent);color:white;border:0;border-radius:9px;
+padding:12px 17px;font-weight:650}
+.primary:hover{filter:brightness(1.12)}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);
+border-radius:8px;padding:9px 12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:19px}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-value{font-size:29px;font-weight:750;margin:13px 0 5px;letter-spacing:-1px}
+.stat-note{font-size:11px;color:var(--muted)}
+.content-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:18px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.section-head h2{font-size:16px;margin:0}
+.muted{color:var(--muted);font-size:12px}
+.event{padding:15px 0;border-bottom:1px solid var(--line)}
+.event:last-child{border:0}
+.event-top{display:flex;justify-content:space-between;gap:10px}
+.event-name{font-weight:650;font-size:14px}
+.event-meta{color:var(--muted);font-size:12px;margin-top:7px}
+.tag{font-size:10px;padding:5px 8px;border-radius:20px;
+background:#28233f;color:#c4b8ff;white-space:nowrap;height:max-content}
+.event-actions{display:flex;gap:7px;margin-top:12px}
+.small{font-size:11px;padding:6px 9px}
+.progress{height:5px;background:#292f3d;border-radius:10px;overflow:hidden;margin-top:12px}
+.progress span{display:block;height:100%;background:var(--accent)}
+.task{display:flex;align-items:center;gap:10px;padding:12px 0;
+border-bottom:1px solid var(--line);font-size:13px}
+.task:last-child{border:0}
+.task input{accent-color:var(--accent);width:15px;height:15px}
+.task.done span{text-decoration:line-through;color:var(--muted)}
+.empty{color:var(--muted);font-size:13px;padding:22px 0;text-align:center}
+.panel{margin-top:18px}
+.story-row{display:flex;justify-content:space-between;align-items:center;
+gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px}
+.story-row:last-child{border:0}
+.badge{font-size:10px;color:var(--green);background:#18372f;
+padding:5px 8px;border-radius:20px}
+.modal{position:fixed;inset:0;background:#000a;display:none;
+align-items:center;justify-content:center;padding:20px;z-index:5}
+.modal.open{display:flex}
+.dialog{background:var(--panel);border:1px solid var(--line);
+border-radius:15px;padding:24px;width:100%;max-width:440px}
+.dialog h2{font-size:19px;margin:0 0 20px}
+.field{display:block;margin:13px 0}
+.field span{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}
+.field input{width:100%;padding:12px;background:var(--bg);color:var(--text);
+border:1px solid var(--line);border-radius:8px;outline:none}
+.field input:focus{border-color:var(--accent)}
+.dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.mobile-menu{display:none}
+.page{display:none}
+.page.active{display:block}
+@media(max-width:850px){
+ .sidebar{width:205px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .content-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .sidebar{display:none}
+ .main{padding:23px 15px}
+ .topbar{align-items:flex-start}
+ h1{font-size:25px}
+ .mobile-menu{display:inline-block}
+ .stats{gap:9px}
+ .card{padding:14px}
+ .stat-value{font-size:25px}
+}
+</style>
 </head>
 <body>
-  <header>
-    <h1>OpenEvent Planner</h1>
-    <p>Plan. Organize. Capture. Deliver.</p>
-  </header>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand">open<span>event.</span></div>
+  <div class="workspace">Workspace</div>
+  <button class="nav active" data-page="dashboard"><span class="ico">◫</span> Overview</button>
+  <button class="nav" data-page="events"><span class="ico">▣</span> Events</button>
+  <button class="nav" data-page="shots"><span class="ico">☑</span> Shot lists</button>
+  <button class="nav" data-page="stories"><span class="ico">◉</span> Story planner</button>
+  <div class="sidebar-bottom">OPEN SOURCE PROJECT<br><br>OpenEvent Planner · v1.0</div>
+</aside>
 
-  <main>
-    <h2>Event Dashboard</h2>
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="eyebrow">WORKSPACE / <span id="crumb">OVERVIEW</span></div>
+      <h1 id="pageTitle">Good work starts with a plan.</h1>
+      <div class="sub" id="today"></div>
+    </div>
+    <button class="primary" onclick="openEvent()">＋ New event</button>
+  </div>
 
-    <div class="cards">
+  <section class="page active" id="dashboard">
+    <div class="stats">
+      <div class="card"><div class="stat-label">Total events</div><div class="stat-value" id="totalEvents">0</div><div class="stat-note">In your workspace</div></div>
+      <div class="card"><div class="stat-label">Upcoming events</div><div class="stat-value" id="upcoming">0</div><div class="stat-note">Scheduled ahead</div></div>
+      <div class="card"><div class="stat-label">Shot list items</div><div class="stat-value" id="totalShots">0</div><div class="stat-note">Across all events</div></div>
+      <div class="card"><div class="stat-label">Completed shots</div><div class="stat-value" id="completed">0</div><div class="stat-note">Marked as complete</div></div>
+    </div>
+    <div class="content-grid">
       <div class="card">
-        <p>Total Events</p>
-        <h2 id="eventCount">0</h2>
+        <div class="section-head"><h2>Upcoming events</h2><button class="secondary small" onclick="navigate('events')">View all →</button></div>
+        <div id="dashboardEvents"></div>
       </div>
       <div class="card">
-        <p>Shot List Items</p>
-        <h2 id="shotCount">0</h2>
+        <div class="section-head"><h2>Recent shot list</h2><button class="secondary small" onclick="navigate('shots')">Manage →</button></div>
+        <div id="dashboardShots"></div>
       </div>
     </div>
+  </section>
 
-    <div class="section card">
-      <h2>Create an Event</h2>
-      <input id="eventInput" placeholder="Enter event name">
-      <button onclick="addEvent()">Add Event</button>
-      <ul id="eventList"></ul>
+  <section class="page" id="events">
+    <div class="card">
+      <div class="section-head"><h2>All events</h2><span class="muted">Your event workspace</span></div>
+      <div id="allEvents"></div>
     </div>
+  </section>
 
-    <div class="section card">
-      <h2>Shot List Manager</h2>
-      <input id="shotInput" placeholder="Enter shot requirement">
-      <button onclick="addShot()">Add Shot</button>
-      <ul id="shotList"></ul>
+  <section class="page" id="shots">
+    <div class="card">
+      <div class="section-head"><h2>Production shot list</h2><span class="muted">Check off as you capture</span></div>
+      <form id="shotForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px">
+        <input id="shotInput" placeholder="Add a shot requirement..." required style="flex:1;min-width:180px;padding:11px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px">
+        <button class="primary">Add shot</button>
+      </form>
+      <div id="allShots"></div>
     </div>
-  </main>
+  </section>
 
-  <script>
-    let events = [];
-    let shots = [];
+  <section class="page" id="stories">
+    <div class="card">
+      <div class="section-head"><h2>Instagram story coverage</h2><span class="muted">Coverage checklist</span></div>
+      <div id="storyList"></div>
+    </div>
+  </section>
+</main>
+</div>
 
-    function addEvent() {
-      const input = document.getElementById("eventInput");
-      if (!input.value.trim()) return;
-      events.push(input.value.trim());
-      input.value = "";
-      render();
-    }
+<div class="modal" id="eventModal">
+  <div class="dialog">
+    <h2 id="modalTitle">Create an event</h2>
+    <form id="eventForm">
+      <label class="field"><span>Event name</span><input id="eventName" required placeholder="e.g. Annual Graduation Day"></label>
+      <label class="field"><span>Date</span><input id="eventDate" type="date" required></label>
+      <label class="field"><span>Venue</span><input id="eventVenue" placeholder="Event location"></label>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" onclick="closeEvent()">Cancel</button>
+        <button class="primary">Save event</button>
+      </div>
+    </form>
+  </div>
+</div>
 
-    function addShot() {
-      const input = document.getElementById("shotInput");
-      if (!input.value.trim()) return;
-      shots.push(input.value.trim());
-      input.value = "";
-      render();
-    }
+<script>
+const $ = id => document.getElementById(id);
+const load = (key, fallback) => {
+  try { return JSON.parse(localStorage.getItem(key)) || fallback; }
+  catch { return fallback; }
+};
+let events = load('oe-events', []);
+let shots = load('oe-shots', []);
+let stories = load('oe-stories', [
+ 'Venue and stage setup','Guest arrivals','Opening ceremony',
+ 'Key event highlights','Audience reactions','Candid moments',
+ 'Behind the scenes','Closing moments'
+]);
+let editing = null;
 
-    function render() {
-      document.getElementById("eventCount").textContent = events.length;
-      document.getElementById("shotCount").textContent = shots.length;
+function save(){
+ localStorage.setItem('oe-events',JSON.stringify(events));
+ localStorage.setItem('oe-shots',JSON.stringify(shots));
+ localStorage.setItem('oe-stories',JSON.stringify(stories));
+ render();
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function navigate(page){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
+ $(page).classList.add('active');
+ const titles={dashboard:'Good work starts with a plan.',events:'Your events.',shots:'Every shot tells a story.',stories:'Plan your coverage.'};
+ $('pageTitle').textContent=titles[page];
+ $('crumb').textContent=page.toUpperCase();
+}
+document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>navigate(n.dataset.page));
 
-      document.getElementById("eventList").innerHTML =
-        events.map(e => `<li>${escapeHTML(e)}</li>`).join("");
-
-      document.getElementById("shotList").innerHTML =
-        shots.map(s => `<li>${escapeHTML(s)}</li>`).join("");
-    }
-
-    function escapeHTML(value) {
-      return value.replace(/[&<>"']/g, char => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;",
-        '"': "&quot;", "'": "&#39;"
-      })[char]);
-    }
-  </script>
+function openEvent(id=null){
+ editing=id;
+ const e=events.find(x=>x.id===id);
+ $('modalTitle').textContent=e?'Edit event':'Create an event';
+ $('eventName').value=e?.name||'';
+ $('eventDate').value=e?.date||'';
+ $('eventVenue').value=e?.venue||'';
+ $('eventModal').classList.add('open');
+}
+function closeEvent(){$('eventModal').classList.remove('open')}
+$('eventForm').onsubmit=e=>{
+ e.preventDefault();
+ const data={name:$('eventName').value.trim(),date:$('eventDate').value,venue:$('eventVenue').value.trim()};
+ if(editing){events=events.map(x=>x.id===editing?{...x,...data}:x);}
+ else events.push({id:Date.now().toString(),...data});
+ closeEvent();save();
+};
+function deleteEvent(id){
+ if(confirm('Delete this event?')){events=events.filter(e=>e.id!==id);save();}
+}
+function addShot(text){
+ shots.push({id:Date.now().toString()+Math.random(),text,done:false});
+ save();
+}
+$('shotForm').onsubmit=e=>{
+ e.preventDefault();
+ const text=$('shotInput').value.trim();
+ if(text){addShot(text);$('shotInput').value='';}
+};
+function toggleShot(id){
+ shots=shots.map(s=>s.id===id?{...s,done:!s.done}:s);save();
+}
+function deleteShot(id){shots=shots.filter(s=>s.id!==id);save();}
+function toggleStory(i){
+ stories=stories.map((s,n)=>n===i?{...s,done:!s.done}:s);save();
+}
+function renderEvents(){
+ const sorted=[...events].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const html=e=>`<div class="event">
+ <div class="event-top"><div><div class="event-name">${escapeHTML(e.name)}</div>
+ <div class="event-meta">▣ ${escapeHTML(e.date||'Date not set')} &nbsp; · &nbsp; ⌖ ${escapeHTML(e.venue||'Venue not set')}</div></div><span class="tag">${e.date&&e.date<new Date().toISOString().slice(0,10)?'Past event':'Scheduled'}</span></div>
+ <div class="event-actions"><button class="secondary small" onclick="openEvent('${e.id}')">Edit</button><button class="secondary small" onclick="deleteEvent('${e.id}')">Delete</button></div></div>`;
+ $('allEvents').innerHTML=sorted.length?sorted.map(html).join(''):'<div class="empty">No events yet. Create your first event.</div>';
+ const upcoming=sorted.filter(e=>!e.date||e.date>=new Date().toISOString().slice(0,10));
+ $('dashboardEvents').innerHTML=upcoming.length?upcoming.slice(0,4).map(html).join(''):'<div class="empty">Your upcoming events will appear here.</div>';
+ $('totalEvents').textContent=events.length;
+ $('upcoming').textContent=upcoming.length;
+}
+function renderShots(){
+ const html=s=>`<div class="task ${s.done?'done':''}">
+ <input type="checkbox" ${s.done?'checked':''} onchange="toggleShot('${s.id}')">
+ <span style="flex:1">${escapeHTML(s.text)}</span>
+ <button class="secondary small" onclick="deleteShot('${s.id}')">×</button></div>`;
+ $('allShots').innerHTML=shots.length?shots.map(html).join(''):'<div class="empty">No shots added yet. Start building your checklist.</div>';
+ $('dashboardShots').innerHTML=shots.length?shots.slice(-5).reverse().map(html).join(''):'<div class="empty">Your shot list is empty.</div>';
+ $('totalShots').textContent=shots.length;
+ $('completed').textContent=shots.filter(s=>s.done).length;
+}
+function renderStories(){
+ $('storyList').innerHTML=stories.map((s,i)=>{
+ const item=typeof s==='string'?{text:s,done:false}:s;
+ return `<div class="task ${item.done?'done':''}">
+ <input type="checkbox" ${item.done?'checked':''} onchange="toggleStory(${i})">
+ <span style="flex:1">${escapeHTML(item.text)}</span>
+ ${item.done?'<span class="badge">Covered</span>':'<span class="muted">Pending</span>'}
+ </div>`;
+ }).join('');
+}
+function render(){
+ renderEvents();renderShots();renderStories();
+}
+$('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+render();
+</script>
 </body>
 </html>
